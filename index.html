@@ -71,6 +71,10 @@
           <i data-lucide="user"></i>
           <span>Profile</span>
         </button>
+        <button class="nav-item" id="openFeedbackNavBtn" data-open-feedback>
+          <i data-lucide="message-square-heart"></i>
+          <span>Feedback</span>
+        </button>
         <button class="nav-item cart-btn" id="openCartBtn" aria-label="Shopping Cart">
           <div class="cart-icon-box">
             <i data-lucide="shopping-bag"></i>
@@ -122,7 +126,8 @@
             <div class="hero-tag-row">
               <span class="neon-chip">GEN-Z APPROVED QUALITY</span>
               <span class="price-chip">40-60% OFF RETAIL</span>
-              <span class="ticker-pill">Brand: ₹3,999 vs VYRA: ₹1,499</span>
+              <span class="ticker-pill">💵 Cash on Delivery (COD)</span>
+              <span class="ticker-pill policy-pill-btn" data-open-return-policy style="cursor: pointer;">🔄 7-Days Return Policy</span>
             </div>
             <h1 class="hero-title-compact">
               Top Tier Streetwear. <span class="gradient-text">Pocket-Money Friendly.</span>
@@ -220,6 +225,9 @@
               <button class="cat-pill" data-category="jackets">
                 <i data-lucide="shield"></i> Jackets & Varsity
               </button>
+              <button class="cat-pill" data-category="linen">
+                <i data-lucide="sun"></i> Pure Linen Fits
+              </button>
               <button class="cat-pill" data-category="coords">
                 <i data-lucide="copy"></i> Matching Co-ords
               </button>
@@ -242,7 +250,7 @@
       </section>
 
       <!-- FABRIC & QUALITY GUARANTEE BANNER -->
-      <section class="fabric-banner">
+      <section class="fabric-banner" id="fabric-banner">
         <div class="container fabric-grid">
           <div class="fabric-text">
             <span class="neon-chip">ENGINEERED FOR TEENS</span>
@@ -263,16 +271,24 @@
               <li>
                 <div class="icon-circle"><i data-lucide="check"></i></div>
                 <div>
-                  <strong>Skin-Safe Reactive Dye:</strong> Non-irritating on sensitive skin, doesn't fade into grey after multiple laundry cycles.
+                  <strong>Cash on Delivery (COD) & Instant UPI:</strong> Zero extra COD fees across India. Pay cash or scan UPI at your doorstep!
                 </div>
               </li>
               <li>
                 <div class="icon-circle"><i data-lucide="check"></i></div>
                 <div>
-                  <strong>Direct Student Pricing (INR):</strong> We negotiate direct Indian mill batches so teens don't get robbed by reseller markups.
+                  <strong>7-Days Return Policy (No Questions Asked):</strong> Wrong size or vibe? Free doorstep pickup & instant refund or exchange within 7 days.
                 </div>
               </li>
             </ul>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+              <button type="button" class="btn btn-primary btn-sm" data-open-return-policy>
+                <i data-lucide="rotate-ccw"></i> View 7-Days Return Policy
+              </button>
+              <button type="button" class="btn btn-glass btn-sm" data-open-feedback>
+                <i data-lucide="star"></i> Share Your Feedback
+              </button>
+            </div>
           </div>
           <div class="fabric-stat-card">
             <div class="stat-box">
@@ -280,12 +296,12 @@
               <span class="stat-caption">Average Fabric Rating by 14,000+ Teen Shoppers in India</span>
             </div>
             <div class="stat-box">
-              <span class="stat-number">100%</span>
-              <span class="stat-caption">Pre-Shrunk Guarantee or Free Instant Exchange</span>
+              <span class="stat-number">7 Days</span>
+              <span class="stat-caption">Hassle-Free Return Policy & Free Size Exchanges</span>
             </div>
             <div class="stat-box highlight">
-              <span class="stat-number">Save ₹1,500+</span>
-              <span class="stat-caption">Average savings per fit vs retail fast-fashion</span>
+              <span class="stat-number">₹0 COD Fee</span>
+              <span class="stat-caption">Cash on Delivery available on 19,000+ Indian PIN codes</span>
             </div>
           </div>
         </div>
@@ -295,13 +311,29 @@
     <!-- VIEW 2: LATEST OFFERS PAGE -->
     <section id="offersView" class="view">
       <div class="container offers-page-container">
-        <div class="view-header">
-          <span class="eyebrow">EXCLUSIVE STUDENT & TEEN DISCOUNTS</span>
-          <h1 class="view-title">Active Promos & Secret Steals</h1>
-          <p class="view-desc">Stack these promo codes at checkout for maximum price cuts. Updated every 24 hours!</p>
+        <div class="view-header offers-view-header">
+          <div>
+            <span class="eyebrow">EXCLUSIVE STUDENT & TEEN DISCOUNTS</span>
+            <h1 class="view-title">Active Promos & Secret Steals</h1>
+            <p class="view-desc">Stack these promo codes at checkout for maximum price cuts. Updated every 24 hours!</p>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" id="minimizeOffersPageBtn">
+            <i data-lucide="minus-circle"></i>
+            <span>Minimize Offers</span>
+          </button>
         </div>
 
-        <div class="coupons-grid">
+        <div id="offersMinimizedBar" class="offers-minimized-bar" style="display: none;">
+          <div class="offers-min-left">
+            <span class="neon-chip">3 ACTIVE CODES</span>
+            <span>Promos minimized (`VYRATEEN35`, `FREEDELIVERY`, `VYRA500`)</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-xs" id="expandOffersPageBtn">
+            <i data-lucide="maximize-2"></i> Show Offers
+          </button>
+        </div>
+
+        <div class="coupons-grid" id="offersCouponsGrid">
           <!-- Coupon 1 -->
           <div class="coupon-ticket">
             <div class="coupon-left">
@@ -387,8 +419,8 @@
               <input 
                 type="text" 
                 id="trackingCodeInput" 
-                placeholder="Enter Tracking ID (e.g., #VV-89240 or use sample)" 
-                value="#VV-89240"
+                placeholder="Enter Tracking ID (e.g., #VYRA-89240 or use sample)" 
+                value="#VYRA-89240"
                 required
               >
               <button type="submit" class="btn btn-primary">
@@ -398,9 +430,9 @@
             </div>
             <div class="quick-sample-ids">
               <span>Quick Demo IDs:</span>
-              <button type="button" class="sample-id-btn" data-id="#VV-89240">#VV-89240 (Out For Delivery)</button>
-              <button type="button" class="sample-id-btn" data-id="#VV-72104">#VV-72104 (Quality Check)</button>
-              <button type="button" class="sample-id-btn" data-id="#VV-99411">#VV-99411 (In Transit)</button>
+              <button type="button" class="sample-id-btn" data-id="#VYRA-89240">#VYRA-89240 (Out For Delivery)</button>
+              <button type="button" class="sample-id-btn" data-id="#VYRA-72104">#VYRA-72104 (Quality Check)</button>
+              <button type="button" class="sample-id-btn" data-id="#VYRA-99411">#VYRA-99411 (Delivered • Return Eligible)</button>
             </div>
           </form>
 
@@ -419,45 +451,57 @@
           <!-- Profile Sidebar -->
           <div class="profile-card">
             <div class="avatar-wrap">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Teen User Avatar" class="profile-avatar">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Teen User Avatar" class="profile-avatar" id="profileAvatarImg">
               <span class="online-status"></span>
             </div>
-            <h2 class="user-name">Aarav Sharma</h2>
-            <p class="user-handle">@aarav_drip • Delhi University</p>
+            <h2 class="user-name" id="profileNameDisplay">VYRA Guest</h2>
+            <p class="user-email-line" id="profileEmailDisplay">Add your E-mail ID</p>
+            <p class="user-handle" id="profileHandleDisplay">@vyra_member • India</p>
             
             <div class="aura-badge">
               <i data-lucide="award"></i>
               <div>
-                <strong>AURA LEVEL 4: DRIP CONNOISSEUR</strong>
-                <span>Top 5% quality shopper in your district</span>
+                <strong>AURA LEVEL 1: VYRA MEMBER</strong>
+                <span id="profileSizeSummary">Preferred Fit: Size L • Waist 32</span>
               </div>
             </div>
 
             <div class="stats-counter-grid">
               <div class="stat-pill">
-                <span class="num">1,450</span>
-                <span class="lbl">Drip Coins (₹145)</span>
+                <span class="num" id="profileCoinsCount">100</span>
+                <span class="lbl">Drip Coins</span>
               </div>
               <div class="stat-pill">
-                <span class="num">6</span>
+                <span class="num" id="profileOrdersCount">0</span>
                 <span class="lbl">Orders Placed</span>
               </div>
               <div class="stat-pill">
-                <span class="num">₹8,450</span>
+                <span class="num">₹0</span>
                 <span class="lbl">Saved vs Retail</span>
               </div>
             </div>
 
             <div class="profile-actions">
-              <button class="btn btn-glass btn-block"><i data-lucide="edit-3"></i> Edit Measurements (Size: L)</button>
-              <button class="btn btn-glass btn-block"><i data-lucide="map-pin"></i> Delivery Addresses (2 Saved)</button>
+              <button type="button" class="btn btn-primary btn-block" id="openCustomizeProfileBtn">
+                <i data-lucide="user-cog"></i> Customize Profile
+              </button>
+              <button type="button" class="btn btn-glass btn-block" data-open-return-policy>
+                <i data-lucide="rotate-ccw"></i> 7-Days Return Policy
+              </button>
+              <button type="button" class="btn btn-glass btn-block" data-open-feedback>
+                <i data-lucide="message-square-heart"></i> Give Feedback (+50 Coins)
+              </button>
+              <button type="button" class="btn btn-glass btn-block" id="resetSignupBtn" style="font-size: 0.78rem; color: var(--text-muted);">
+                <i data-lucide="log-out"></i> Switch / New User Sign Up
+              </button>
             </div>
           </div>
 
           <!-- Profile Main Content -->
           <div class="profile-history">
             <div class="profile-tabs">
-              <button class="p-tab active" data-ptab="orders">Recent Deliveries (3)</button>
+              <button class="p-tab active" data-ptab="orders">Recent Deliveries (<span id="profileTabOrdersCount">2</span>)</button>
+              <button class="p-tab" data-ptab="customize">Customize Profile</button>
               <button class="p-tab" data-ptab="wishlist">Saved Fits Wishlist (<span id="wishlistCount">4</span>)</button>
               <button class="p-tab" data-ptab="rewards">Student Rewards</button>
             </div>
@@ -471,6 +515,38 @@
     </section>
 
   </main>
+
+  <!-- ================= POP-UP MODAL: NEW USER QUICK SIGN UP (NAME & MOBILE ONLY) ================= -->
+  <div id="signupPopupModal" class="modal-overlay signup-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="signupPopupTitle" style="display: none;">
+    <div class="modal-card signup-popup-card">
+      <div class="signup-popup-header">
+        <span class="mini-tag"><i data-lucide="sparkles"></i> WELCOME TO VYRA</span>
+        <h3 id="signupPopupTitle">Quick Sign Up</h3>
+        <p>Enter your name &amp; mobile number to unlock VYRA drops, offers &amp; Cash on Delivery.</p>
+      </div>
+
+      <form id="newUserSignupForm" class="signup-popup-form">
+        <div class="form-group">
+          <label for="signupNameInput">Your Name *</label>
+          <input type="text" id="signupNameInput" placeholder="e.g. Aarav Sharma" autocomplete="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPhoneInput">Mobile Number (10 digits) *</label>
+          <div class="phone-prefix-wrap">
+            <span class="phone-prefix">+91</span>
+            <input type="tel" id="signupPhoneInput" placeholder="9876543210" inputmode="numeric" maxlength="10" autocomplete="tel-national" required>
+          </div>
+          <span class="signup-error-msg" id="signupErrorMsg" style="display: none;"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="signupSubmitBtn">
+          <span>Continue to VYRA</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- ================= POP-UP MODAL: LATEST OFFERS ON OPEN (MINIMIZED & SLEEK) ================= -->
   <div id="offersPopupModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
@@ -593,7 +669,7 @@
           <i data-lucide="arrow-right"></i>
         </button>
         <p class="cart-guarantee">
-          <i data-lucide="shield-check"></i> 14-Day Free Exchange Guarantee • Student Safe
+          <i data-lucide="shield-check"></i> 7-Days Return Policy • Cash on Delivery (COD) Available
         </p>
       </div>
     </div>
@@ -637,7 +713,6 @@
             id="deliveryPincodeInput" 
             placeholder="Enter 6-digit Pincode (e.g. 110001, 400001, 560001)" 
             maxlength="6"
-            value="110001"
           >
           <button type="button" class="btn btn-primary" id="checkPincodeBtn" style="padding: 0.65rem 1.25rem;">
             Check PIN
@@ -653,28 +728,53 @@
         <div class="delivery-form-grid">
           <div class="form-group">
             <label for="orderCustomerName">Student / Customer Name *</label>
-            <input type="text" id="orderCustomerName" placeholder="e.g. Rahul Sharma" required value="Rahul Sharma">
+            <input type="text" id="orderCustomerName" placeholder="Enter your full name" required>
           </div>
           <div class="form-group">
             <label for="orderCustomerPhone">Mobile Number (for live SMS updates) *</label>
-            <input type="tel" id="orderCustomerPhone" placeholder="10-digit mobile number" required value="9876543210" maxlength="10">
+            <input type="tel" id="orderCustomerPhone" placeholder="10-digit mobile number" required maxlength="10">
           </div>
           <div class="form-group full-width">
             <label for="orderCustomerAddress">Delivery Address / Hostel / Campus Flat *</label>
-            <input type="text" id="orderCustomerAddress" placeholder="Room/Flat No., Campus/Street Name, Landmark" required value="Room 302, Tagore Hostel, University Campus">
+            <input type="text" id="orderCustomerAddress" placeholder="Room/Flat No., Campus/Street Name, Landmark" required>
           </div>
-          <div class="form-group">
-            <label for="orderPaymentMethod">Payment Mode *</label>
-            <select id="orderPaymentMethod">
-              <option value="upi">UPI (GPay / PhonePe / Paytm / Any UPI ID)</option>
-              <option value="cod">Cash on Delivery (COD) - Pay on Arrival</option>
-              <option value="card">Debit / Credit Card / NetBanking</option>
-            </select>
+          <div class="form-group full-width">
+            <label>Payment Mode * <span class="cod-pill-highlight">₹0 Extra COD Fee</span></label>
+            <input type="hidden" id="orderPaymentMethod" value="cod">
+            <div class="payment-methods-grid" id="paymentMethodsGrid">
+              <button type="button" class="payment-option-card active" data-payment="cod">
+                <div class="pm-top">
+                  <i data-lucide="banknote"></i>
+                  <span class="pm-badge-free">POPULAR</span>
+                </div>
+                <strong>Cash on Delivery (COD)</strong>
+                <span>Pay Cash or Scan UPI at Doorstep</span>
+              </button>
+              <button type="button" class="payment-option-card" data-payment="upi">
+                <div class="pm-top">
+                  <i data-lucide="smartphone"></i>
+                  <span class="pm-badge-instant">INSTANT</span>
+                </div>
+                <strong>UPI (GPay / PhonePe)</strong>
+                <span>Paytm, BHIM, Any UPI ID</span>
+              </button>
+              <button type="button" class="payment-option-card" data-payment="card">
+                <div class="pm-top">
+                  <i data-lucide="credit-card"></i>
+                </div>
+                <strong>Card / NetBanking</strong>
+                <span>Visa, Mastercard, RuPay</span>
+              </button>
+            </div>
+            <div class="cod-info-banner" id="codInfoBanner">
+              <i data-lucide="check-circle-2"></i>
+              <span><strong>Cash on Delivery Selected:</strong> Inspect your parcel on arrival. Backed by VYRA's <strong>7-Days Return Policy</strong>.</span>
+            </div>
           </div>
-          <div class="form-group">
+          <div class="form-group full-width">
             <label for="orderPromoInput">Apply Coupon Code</label>
             <div style="display: flex; gap: 0.35rem;">
-              <input type="text" id="orderPromoInput" placeholder="e.g. VYRATEEN35" value="VYRATEEN35" style="text-transform: uppercase;">
+              <input type="text" id="orderPromoInput" placeholder="e.g. VYRATEEN35" value="VYRATEEN35" style="text-transform: uppercase; flex: 1;">
               <button type="button" id="orderApplyCouponBtn" class="btn btn-glass" style="padding: 0.4rem 0.75rem; font-size: 0.75rem;">Apply</button>
             </div>
             <div class="quick-coupon-pills">
@@ -712,7 +812,7 @@
           <i data-lucide="check-circle-2"></i>
         </button>
         <p class="cart-guarantee" style="margin-top: 0.85rem;">
-          <i data-lucide="shield-check"></i> Safe Delivery Guarantee • 14-Day Free Exchanges • Student Safe
+          <i data-lucide="shield-check"></i> 7-Days Return Policy • Cash on Delivery (COD) • Safe Delivery Guarantee
         </p>
       </form>
     </div>
@@ -728,6 +828,140 @@
     </div>
   </div>
 
+  <!-- ================= FEEDBACK MODAL ================= -->
+  <div id="feedbackModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle" style="display: none;">
+    <div class="modal-card feedback-modal-card">
+      <button class="modal-close-btn" id="closeFeedbackModalBtn" aria-label="Close feedback modal">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="order-modal-header" style="margin-bottom: 1.15rem;">
+        <h2 id="feedbackModalTitle"><i data-lucide="message-square-heart"></i> VYRA Teen Feedback</h2>
+        <p>Help us build better fits & faster drops! Earn <strong>+50 Drip Coins</strong> for sharing honest feedback.</p>
+      </div>
+
+      <form id="feedbackForm" class="feedback-form">
+        <div class="form-group" style="margin-bottom: 0.9rem;">
+          <label>Rate Your VYRA Experience *</label>
+          <div class="star-rating-picker" id="feedbackStarsPicker">
+            <button type="button" class="star-pick-btn active" data-rating="1" aria-label="1 Star">★</button>
+            <button type="button" class="star-pick-btn active" data-rating="2" aria-label="2 Stars">★</button>
+            <button type="button" class="star-pick-btn active" data-rating="3" aria-label="3 Stars">★</button>
+            <button type="button" class="star-pick-btn active" data-rating="4" aria-label="4 Stars">★</button>
+            <button type="button" class="star-pick-btn active" data-rating="5" aria-label="5 Stars">★</button>
+            <span class="rating-label-text" id="feedbackRatingLabel">5/5 — Fire! 🔥</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.9rem;">
+          <label>What is your feedback about?</label>
+          <div class="feedback-topic-pills" id="feedbackTopicPills">
+            <button type="button" class="topic-pill active" data-topic="Clothing Quality">Clothing Quality</button>
+            <button type="button" class="topic-pill" data-topic="Fit & Sizing">Fit & Sizing</button>
+            <button type="button" class="topic-pill" data-topic="Pricing & Offers">Pricing & Offers</button>
+            <button type="button" class="topic-pill" data-topic="Delivery & COD">Delivery & COD</button>
+            <button type="button" class="topic-pill" data-topic="App Experience">App Experience</button>
+          </div>
+        </div>
+
+        <div class="delivery-form-grid" style="margin-bottom: 0.9rem;">
+          <div class="form-group">
+            <label for="feedbackNameInput">Your Name *</label>
+            <input type="text" id="feedbackNameInput" placeholder="Enter your name" required>
+          </div>
+          <div class="form-group">
+            <label for="feedbackEmailInput">E-mail ID *</label>
+            <input type="email" id="feedbackEmailInput" placeholder="you@email.com" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="feedbackMessageInput">Your Feedback / Suggestions *</label>
+          <textarea id="feedbackMessageInput" rows="3" placeholder="Tell us about fabric quality, jersey fits, prices, COD experience, or new drops you want..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Submit Feedback (+50 Drip Coins)</span>
+          <i data-lucide="send"></i>
+        </button>
+      </form>
+
+      <div class="recent-feedback-box">
+        <h4><i data-lucide="sparkles"></i> Recent Teen Reviews</h4>
+        <div id="recentFeedbackList" class="recent-feedback-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 7-DAYS RETURN POLICY & REQUEST MODAL ================= -->
+  <div id="returnPolicyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="returnPolicyTitle" style="display: none;">
+    <div class="modal-card return-policy-modal-card">
+      <button class="modal-close-btn" id="closeReturnPolicyBtn" aria-label="Close return policy modal">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="order-modal-header" style="margin-bottom: 1.15rem;">
+        <h2 id="returnPolicyTitle"><i data-lucide="rotate-ccw"></i> 7-Days Return Policy</h2>
+        <p>Zero stress shopping for teens — return or exchange any fit within 7 days of delivery.</p>
+      </div>
+
+      <div class="policy-steps-grid">
+        <div class="policy-step-card">
+          <span class="policy-step-num">01</span>
+          <strong>7-Day Window</strong>
+          <p>Request a return or size exchange anytime within 7 days of receiving your parcel.</p>
+        </div>
+        <div class="policy-step-card">
+          <span class="policy-step-num">02</span>
+          <strong>Free Doorstep Pickup</strong>
+          <p>BlueDart / Delhivery picks it up straight from your home, hostel, or campus gate at ₹0 fee.</p>
+        </div>
+        <div class="policy-step-card">
+          <span class="policy-step-num">03</span>
+          <strong>Instant Refund / Swap</strong>
+          <p>Even for Cash on Delivery (COD) orders, get an instant UPI refund or free size replacement.</p>
+        </div>
+      </div>
+
+      <div class="policy-conditions-box">
+        <i data-lucide="shield-check"></i>
+        <span><strong>Eligibility:</strong> Garment must be unwashed, unworn (trying on is totally fine!), with original VYRA tags intact.</span>
+      </div>
+
+      <form id="returnRequestForm" class="return-request-form">
+        <h4><i data-lucide="package-minus"></i> Request a 7-Day Return / Size Exchange</h4>
+        <div class="delivery-form-grid" style="margin-bottom: 0.9rem;">
+          <div class="form-group">
+            <label for="returnOrderIdInput">Order ID *</label>
+            <input type="text" id="returnOrderIdInput" placeholder="e.g. #VYRA-89240" value="#VYRA-89240" required>
+          </div>
+          <div class="form-group">
+            <label for="returnTypeSelect">Request Type *</label>
+            <select id="returnTypeSelect">
+              <option value="exchange">Free Size Exchange (Same Fit, New Size)</option>
+              <option value="refund">7-Day Full Refund (UPI / Bank Account)</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="returnReasonSelect">Reason *</label>
+            <select id="returnReasonSelect">
+              <option value="size">Size too small / too oversized</option>
+              <option value="style">Didn't match my vibe / aesthetic</option>
+              <option value="quality">Quality / stitching issue</option>
+              <option value="other">Other reason</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Submit 7-Day Return Request</span>
+          <i data-lucide="check-circle-2"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= TOAST NOTIFICATION CONTAINER ================= -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
@@ -739,7 +973,7 @@
           <span class="logo-badge">VYRA</span>
           <span class="logo-text">VYRA <span>TEEN FITS</span></span>
         </a>
-        <p>The anti-fast-fashion brand engineered for Indian teenagers, high school & college budgets. Heavier GSM, premium fabrics, zero gatekeeping.</p>
+        <p>The anti-fast-fashion brand engineered for Indian teenagers, high school & college budgets. Heavier GSM, Cash on Delivery (COD), and a 7-Days Return Policy.</p>
         <div class="social-links">
           <a href="#" title="Instagram"><i data-lucide="instagram"></i></a>
           <a href="#" title="Discord"><i data-lucide="message-square"></i></a>
@@ -752,22 +986,22 @@
           <li><a href="#" class="f-link" data-view="home">Latest Fits</a></li>
           <li><a href="#" class="f-link" data-view="offers">Active Deals & Steals</a></li>
           <li><a href="#" class="f-link" data-view="tracker">Live Order Tracker</a></li>
-          <li><a href="#" class="f-link" data-view="profile">Student Aura Points</a></li>
+          <li><a href="#" class="f-link" data-view="profile">Customize Profile</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Quality Promise</h4>
+        <h4>Quality & Policies</h4>
         <ul>
           <li><a href="#fabric-banner">100% Pre-Shrunk Cotton</a></li>
-          <li><a href="#fabric-banner">Fabric GSM Explained</a></li>
-          <li><a href="#">Size Fit Guide (Indian Sizing)</a></li>
-          <li><a href="#">Easy 14-Day Free Exchanges</a></li>
+          <li><a href="#" data-open-return-policy>7-Days Return Policy</a></li>
+          <li><a href="#fabric-banner">Cash on Delivery (COD) Info</a></li>
+          <li><a href="#" data-open-feedback>Share Teen Feedback</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Student Perks</h4>
-        <p>Verify your college or high school ID for a permanent 20% discount on every drop.</p>
-        <span class="verified-tag"><i data-lucide="check-circle"></i> Student ID Match Enabled</span>
+        <p>Customize your profile with your E-mail ID for order tracking, 7-day returns & Drip Coin rewards.</p>
+        <span class="verified-tag"><i data-lucide="check-circle"></i> COD & 7-Day Return Enabled</span>
       </div>
     </div>
     <div class="footer-bottom">

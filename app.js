@@ -573,50 +573,92 @@ function verifyPincode(pin) {
 }
 
 // =================================================================
-// 4. TRACKING DATABASE (Live Simulation)
+// 4. TRACKING DATABASE (Live Simulation) & COMMUNITY DEFAULTS
 // =================================================================
+const AVATAR_PRESETS = [
+  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
+];
+
+const DEFAULT_FEEDBACKS = [
+  {
+    name: 'Riya K.',
+    topic: 'Clothing Quality',
+    rating: 5,
+    message: 'Ordered the Retro Blokecore Football Jersey & Parachute Cargoes via Cash on Delivery. The 240 GSM mesh feels insane for ₹999!',
+    date: '2 days ago'
+  },
+  {
+    name: 'Kabir M.',
+    topic: 'Fit & Sizing',
+    rating: 5,
+    message: 'Swapped my hoodie from M to L using the 7-Days Return Policy—pickup guy came to my hostel gate the very next morning for free.',
+    date: '4 days ago'
+  },
+  {
+    name: 'Ananya S.',
+    topic: 'Pricing & Offers',
+    rating: 5,
+    message: 'VYRATEEN35 + heavy 380 GSM cotton is unbeatable on a college pocket-money budget. Zero shrinkage after 4 washes.',
+    date: '1 week ago'
+  }
+];
+
 const TRACKING_DATA = {
-  '#VV-89240': {
-    orderId: '#VV-89240',
+  '#VYRA-89240': {
+    orderId: '#VYRA-89240',
     date: 'Today, 11:20 AM',
     eta: 'Arriving Today by 5:30 PM',
-    status: 'Out For Delivery in Delhi NCR',
+    status: 'Out For Delivery in Delhi NCR (COD)',
+    paymentMethod: 'Cash on Delivery (COD)',
     step: 4,
     carrier: 'BlueDart Air Express (Rider: Rahul S.)',
     address: 'Room 204, North Campus Boys Hostel, New Delhi',
     items: [
-      { title: 'Acid-Wash "Overdrive" Boxy Hoodie', size: 'L', qty: 1, price: 1499 },
-      { title: 'Cyber-Tokyo 280 GSM Graphic Tee', size: 'L', qty: 1, price: 799 }
+      { title: 'Acid-Wash "Overdrive" Boxy Hoodie', size: 'L', qty: 1, price: 1499, image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=150&q=80' },
+      { title: 'Cyber-Tokyo 280 GSM Graphic Tee', size: 'L', qty: 1, price: 799, image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=150&q=80' }
     ],
     total: '₹2,298'
   },
-  '#VV-72104': {
-    orderId: '#VV-72104',
+  '#VYRA-72104': {
+    orderId: '#VYRA-72104',
     date: 'Yesterday, 3:45 PM',
-    eta: 'Estimated Monday, Nov 17',
+    eta: 'Estimated Delivery in 2 Days',
     status: 'Quality Verification Passed',
+    paymentMethod: 'UPI',
     step: 1,
     carrier: 'VYRA QC Lab, Surat (Inspector #09)',
     address: 'Flat 402, Green Glen Heights, Koramangala, Bengaluru',
     items: [
-      { title: 'Tactical Parachute Cargoes', size: '32', qty: 1, price: 1599 }
+      { title: 'Tactical Parachute Cargoes', size: '32', qty: 1, price: 1599, image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=150&q=80' }
     ],
     total: '₹1,599'
   },
-  '#VV-99411': {
-    orderId: '#VV-99411',
-    date: 'Nov 14, 2026',
-    eta: 'Estimated Tomorrow, Nov 16',
-    status: 'In Transit to Regional Hub (Mumbai Airport)',
-    step: 3,
+  '#VYRA-99411': {
+    orderId: '#VYRA-99411',
+    date: '3 Days Ago',
+    eta: 'Delivered • 7-Day Return Window Active',
+    status: 'Delivered Successfully (7-Day Return Eligible)',
+    paymentMethod: 'Cash on Delivery (COD)',
+    step: 4,
     carrier: 'Delhivery Priority Cargo',
     address: 'Hostel 7, IIT Bombay Campus, Powai, Mumbai',
     items: [
-      { title: 'Matte Black Water-Repellent Puffer Jacket', size: 'L', qty: 1, price: 2799 }
+      { title: 'Matte Black Water-Repellent Puffer Jacket', size: 'L', qty: 1, price: 2799, image: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=150&q=80' }
     ],
     total: '₹2,799'
   }
 };
+
+function findTrackingOrder(code) {
+  if (!code) return null;
+  const clean = code.trim().toUpperCase();
+  if (TRACKING_DATA[clean]) return TRACKING_DATA[clean];
+  const vyraAlias = clean.replace('#VV-', '#VYRA-');
+  return TRACKING_DATA[vyraAlias] || null;
+}
 
 // =================================================================
 // 5. REACTIVE APPLICATION STATE
@@ -625,18 +667,103 @@ class AppState {
   constructor() {
     this.currentView = 'home';
     this.cart = this.loadCart();
+    this.profile = this.loadProfile();
+    this.orders = this.loadOrders();
+    this.feedbacks = this.loadFeedbacks();
+    this.returns = this.loadReturns();
     this.activeCategory = 'all';
     this.searchQuery = '';
     this.sortBy = 'featured';
     this.appliedCoupon = COUPONS['VYRATEEN35']; // default welcome discount
     this.wishlist = new Set([1, 4]);
-    this.activeTrackingOrder = TRACKING_DATA['#VV-89240'];
+    this.activeTrackingOrder = TRACKING_DATA['#VYRA-89240'];
+
+    // Merge saved user orders into TRACKING_DATA
+    this.orders.forEach(ord => {
+      if (ord.orderId && !TRACKING_DATA[ord.orderId]) {
+        TRACKING_DATA[ord.orderId] = ord;
+      }
+    });
 
     // State for the dedicated Quick Place Order Modal
     this.orderModalProduct = null;
-    this.orderModalSize = 'L';
+    this.orderModalSize = this.profile.size || 'L';
     this.orderModalQty = 1;
-    this.orderModalPincode = '110001';
+    this.orderModalPincode = this.profile.pincode || '110001';
+  }
+
+  loadProfile() {
+    const defaults = {
+      name: 'VYRA Guest',
+      email: '',
+      handle: '@vyra_member',
+      phone: '',
+      campus: 'India',
+      size: 'L',
+      waist: '32',
+      address: '',
+      pincode: '',
+      avatar: AVATAR_PRESETS[0],
+      coins: 100
+    };
+    try {
+      const saved = localStorage.getItem('vyra_user_profile');
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  saveProfile() {
+    try {
+      localStorage.setItem('vyra_user_profile', JSON.stringify(this.profile));
+    } catch (e) {
+      console.warn('Could not save profile', e);
+    }
+  }
+
+  loadOrders() {
+    try {
+      const saved = localStorage.getItem('vyra_orders');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [];
+  }
+
+  saveOrders() {
+    try {
+      localStorage.setItem('vyra_orders', JSON.stringify(this.orders));
+    } catch (e) {}
+  }
+
+  loadFeedbacks() {
+    try {
+      const saved = localStorage.getItem('vyra_feedbacks');
+      return saved ? JSON.parse(saved) : DEFAULT_FEEDBACKS;
+    } catch (e) {
+      return DEFAULT_FEEDBACKS;
+    }
+  }
+
+  saveFeedbacks() {
+    try {
+      localStorage.setItem('vyra_feedbacks', JSON.stringify(this.feedbacks));
+    } catch (e) {}
+  }
+
+  loadReturns() {
+    try {
+      const saved = localStorage.getItem('vyra_returns');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  saveReturns() {
+    try {
+      localStorage.setItem('vyra_returns', JSON.stringify(this.returns));
+    } catch (e) {}
   }
 
   loadCart() {
@@ -724,6 +851,93 @@ class AppState {
 
 const state = new AppState();
 
+function isUserSignedUp() {
+  try {
+    return localStorage.getItem('vyra_signed_up') === 'true';
+  } catch (e) {
+    return false;
+  }
+}
+
+function openSignupPopup() {
+  const modal = document.getElementById('signupPopupModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  modal.classList.add('active');
+  if (window.lucide) lucide.createIcons();
+  const nameInput = document.getElementById('signupNameInput');
+  if (nameInput) setTimeout(() => nameInput.focus(), 120);
+}
+
+function initSignupPopup() {
+  const modal = document.getElementById('signupPopupModal');
+  const form = document.getElementById('newUserSignupForm');
+  const nameInput = document.getElementById('signupNameInput');
+  const phoneInput = document.getElementById('signupPhoneInput');
+  const errorMsg = document.getElementById('signupErrorMsg');
+  if (!modal || !form) return;
+
+  if (phoneInput) {
+    phoneInput.addEventListener('input', () => {
+      phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+      if (errorMsg) errorMsg.style.display = 'none';
+    });
+  }
+
+  if (nameInput) {
+    nameInput.addEventListener('input', () => {
+      if (errorMsg) errorMsg.style.display = 'none';
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (nameInput ? nameInput.value : '').trim();
+    const phone = (phoneInput ? phoneInput.value : '').replace(/\D/g, '').trim();
+
+    if (name.length < 2) {
+      if (errorMsg) {
+        errorMsg.textContent = 'Please enter your name (at least 2 characters).';
+        errorMsg.style.display = 'block';
+      }
+      if (nameInput) nameInput.focus();
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      if (errorMsg) {
+        errorMsg.textContent = 'Please enter a valid 10-digit mobile number.';
+        errorMsg.style.display = 'block';
+      }
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+
+    try {
+      localStorage.setItem('vyra_signed_up', 'true');
+    } catch (err) {}
+
+    const generatedHandle = `@${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'vyra_teen'}`;
+    state.profile = {
+      ...state.profile,
+      name,
+      phone,
+      handle: generatedHandle,
+      email: state.profile.email === 'aarav.sharma@du.ac.in' ? '' : state.profile.email
+    };
+    state.saveProfile();
+    renderProfileCard();
+
+    modal.classList.remove('active');
+    setTimeout(() => { modal.style.display = 'none'; }, 200);
+    showToast(`Welcome to VYRA, ${name}! 🎉`, 'sparkles');
+
+    setTimeout(() => {
+      openPopup();
+    }, 450);
+  });
+}
+
 // =================================================================
 // 6. DOM INITIALIZATION
 // =================================================================
@@ -733,28 +947,89 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initNavigation();
+  initSignupPopup();
   initOfferPopup();
+  initOffersMinimize();
   initSearchAndFilter();
   initCartDrawer();
   initOrderModal();
+  initFeedbackModal();
+  initReturnPolicyModal();
   initFlashTimer();
   initTracker();
   initProfile();
-  
+  renderProfileCard();
+
   renderProducts();
   renderCart();
   renderStealsUnder25();
   updateCategoryCounts();
   updateWishlistCount();
 
-  setTimeout(() => {
-    openPopup();
-  }, 650);
+  if (!isUserSignedUp()) {
+    openSignupPopup();
+  } else {
+    setTimeout(() => {
+      openPopup();
+    }, 650);
+  }
 });
 
 // =================================================================
 // 7. PLACE ORDER & PINCODE DELIVERY CHECKER MODAL (FULL ORDER LIST)
 // =================================================================
+function calculateOrderTotals(subtotal) {
+  const FREE_SHIPPING_THRESHOLD = 999;
+  let shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 99;
+  let discount = 0;
+  let couponApplied = false;
+
+  if (state.appliedCoupon && subtotal > 0) {
+    const minOrder = state.appliedCoupon.minOrder || 0;
+    if (subtotal >= minOrder) {
+      couponApplied = true;
+      if (state.appliedCoupon.type === 'percent') {
+        discount = (subtotal * state.appliedCoupon.discountPercent) / 100;
+      } else if (state.appliedCoupon.type === 'flat') {
+        discount = Math.min(subtotal, state.appliedCoupon.discountFlat);
+      } else if (state.appliedCoupon.type === 'shipping') {
+        shippingCost = 0;
+      }
+    }
+  }
+
+  const finalTotal = Math.max(0, subtotal - discount + (subtotal > 0 ? shippingCost : 0));
+  return { subtotal, shippingCost, discount, finalTotal, couponApplied };
+}
+
+function getPaymentMethodLabel(mode) {
+  if (mode === 'cod') return 'Cash on Delivery (COD)';
+  if (mode === 'upi') return 'UPI (Instant)';
+  return 'Card / NetBanking';
+}
+
+function updatePaymentMethodUI(selectedMode) {
+  const hiddenInput = document.getElementById('orderPaymentMethod');
+  const cards = document.querySelectorAll('#paymentMethodsGrid .payment-option-card');
+  const codBanner = document.getElementById('codInfoBanner');
+
+  if (hiddenInput) hiddenInput.value = selectedMode;
+  cards.forEach(card => {
+    card.classList.toggle('active', card.dataset.payment === selectedMode);
+  });
+
+  if (codBanner) {
+    if (selectedMode === 'cod') {
+      codBanner.innerHTML = `<i data-lucide="check-circle-2"></i> <span><strong>Cash on Delivery Selected:</strong> Pay ₹0 extra COD fee. Inspect parcel on arrival — backed by our <strong>7-Days Return Policy</strong>.</span>`;
+    } else if (selectedMode === 'upi') {
+      codBanner.innerHTML = `<i data-lucide="smartphone"></i> <span><strong>UPI Instant Selected:</strong> Pay via GPay, PhonePe, Paytm or BHIM. Covered by our <strong>7-Days Return Policy</strong>.</span>`;
+    } else {
+      codBanner.innerHTML = `<i data-lucide="credit-card"></i> <span><strong>Card / NetBanking Selected:</strong> 256-bit SSL secured. Instant refund within <strong>7-Days Return Policy</strong>.</span>`;
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
 function initOrderModal() {
   const modal = document.getElementById('orderModal');
   const closeBtn = document.getElementById('closeOrderModalBtn');
@@ -776,6 +1051,13 @@ function initOrderModal() {
     if (e.target === modal) closeModal();
   });
 
+  // Payment method cards (COD, UPI, Card)
+  document.querySelectorAll('#paymentMethodsGrid .payment-option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      updatePaymentMethodUI(card.dataset.payment);
+    });
+  });
+
   // Check Pincode button handler
   if (checkPincodeBtn) {
     checkPincodeBtn.addEventListener('click', () => {
@@ -795,7 +1077,7 @@ function initOrderModal() {
         pincodeStatusBox.className = 'pincode-status-box serviceable';
         pincodeStatusBox.innerHTML = `<i data-lucide="check-circle-2"></i> <span>${result.message}</span>`;
         pincodeStatusBox.style.display = 'flex';
-        showToast(`Delivery available to PIN ${pin}!`, 'truck');
+        showToast(`Delivery & COD available to PIN ${pin}!`, 'truck');
       } else {
         pincodeStatusBox.className = 'pincode-status-box unserviceable';
         pincodeStatusBox.innerHTML = `<i data-lucide="x-circle"></i> <span>${result.message}</span>`;
@@ -811,10 +1093,16 @@ function initOrderModal() {
     chip.addEventListener('click', () => {
       const code = chip.dataset.apply;
       if (COUPONS[code]) {
+        const subtotal = state.cart.reduce((sum, it) => sum + (it.price * it.qty), 0);
+        if (subtotal < (COUPONS[code].minOrder || 0)) {
+          showToast(`${code} requires minimum cart of ${formatINR(COUPONS[code].minOrder)}.`, 'alert-circle');
+          return;
+        }
         state.appliedCoupon = COUPONS[code];
         if (promoInput) promoInput.value = code;
         showToast(`Applied coupon: ${COUPONS[code].label}!`, 'sparkles');
         updateOrderModalCalculations();
+        renderCart();
       }
     });
   });
@@ -824,9 +1112,15 @@ function initOrderModal() {
     applyPromoBtn.addEventListener('click', () => {
       const code = promoInput.value.trim().toUpperCase();
       if (COUPONS[code]) {
+        const subtotal = state.cart.reduce((sum, it) => sum + (it.price * it.qty), 0);
+        if (subtotal < (COUPONS[code].minOrder || 0)) {
+          showToast(`${code} requires minimum cart of ${formatINR(COUPONS[code].minOrder)}.`, 'alert-circle');
+          return;
+        }
         state.appliedCoupon = COUPONS[code];
         showToast(`Applied ${COUPONS[code].label}!`, 'sparkles');
         updateOrderModalCalculations();
+        renderCart();
       } else {
         showToast('Invalid coupon code! Try VYRATEEN35 or FREEDELIVERY', 'alert-circle');
       }
@@ -854,23 +1148,15 @@ function initOrderModal() {
       const customerName = document.getElementById('orderCustomerName').value.trim();
       const customerPhone = document.getElementById('orderCustomerPhone').value.trim();
       const customerAddress = document.getElementById('orderCustomerAddress').value.trim();
-      const paymentMode = document.getElementById('orderPaymentMethod').value.toUpperCase();
+      const paymentModeRaw = document.getElementById('orderPaymentMethod').value || 'cod';
+      const paymentLabel = getPaymentMethodLabel(paymentModeRaw);
 
       // Generate real-time Order ID
       const randomNum = Math.floor(10000 + Math.random() * 90000);
       const orderId = `#VYRA-${randomNum}`;
 
       const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-      let discount = 0;
-      let shipping = subtotal >= 999 || subtotal === 0 ? 0 : 99;
-      if (state.appliedCoupon && state.appliedCoupon.type === 'percent') {
-        discount = (subtotal * state.appliedCoupon.discountPercent) / 100;
-      } else if (state.appliedCoupon && state.appliedCoupon.type === 'flat') {
-        discount = Math.min(subtotal, state.appliedCoupon.discountFlat);
-      } else if (state.appliedCoupon && state.appliedCoupon.type === 'shipping') {
-        shipping = 0;
-      }
-      const finalAmount = Math.max(0, subtotal - discount + (subtotal > 0 ? shipping : 0));
+      const { finalTotal } = calculateOrderTotals(subtotal);
 
       // Capture snapshot of all ordered items
       const orderItems = state.cart.map(item => ({
@@ -881,20 +1167,31 @@ function initOrderModal() {
         image: item.image
       }));
 
-      // Add to Tracking Database
-      TRACKING_DATA[orderId] = {
+      const newOrder = {
         orderId: orderId,
         date: 'Just now',
         eta: `Expected in ${pinCheck.days || '2-3 business days'} to PIN ${pin}`,
-        status: `Order Placed (${paymentMode}) • Quality Check In-Progress`,
+        status: `Order Placed (${paymentLabel}) • Quality Check In-Progress`,
+        paymentMethod: paymentLabel,
+        customerName: customerName,
+        customerEmail: state.profile.email,
         step: 0,
         carrier: 'BlueDart Express Air VIP',
         address: `${customerAddress}, PIN: ${pin} (Ph: ${customerPhone})`,
         items: orderItems,
-        total: formatINR(finalAmount)
+        total: formatINR(finalTotal)
       };
 
-      state.activeTrackingOrder = TRACKING_DATA[orderId];
+      // Add to Tracking Database & Profile Orders
+      TRACKING_DATA[orderId] = newOrder;
+      state.activeTrackingOrder = newOrder;
+      state.orders.unshift(newOrder);
+      state.saveOrders();
+
+      // Award +100 Drip Coins
+      state.profile.coins = (state.profile.coins || 0) + 100;
+      state.saveProfile();
+      renderProfileCard();
 
       // Clear the active cart and persist
       state.cart = [];
@@ -902,7 +1199,7 @@ function initOrderModal() {
       renderCart();
 
       closeModal();
-      showToast(`🎉 Order Placed Successfully! Tracking ID: ${orderId}`, 'package-check');
+      showToast(`🎉 Order Placed (${paymentLabel})! Tracking ID: ${orderId}`, 'package-check');
 
       // Smoothly redirect straight into the Live Order Tracker!
       setTimeout(() => {
@@ -929,13 +1226,25 @@ function openOrderModal(product = null, preferredSize = null) {
     return;
   }
 
+  // Sync user's customized Profile details into checkout inputs
+  const nameInput = document.getElementById('orderCustomerName');
+  const phoneInput = document.getElementById('orderCustomerPhone');
+  const addrInput = document.getElementById('orderCustomerAddress');
+  const pinInput = document.getElementById('deliveryPincodeInput');
+
+  if (nameInput && state.profile.name && state.profile.name !== 'VYRA Guest') nameInput.value = state.profile.name;
+  if (phoneInput && state.profile.phone) phoneInput.value = state.profile.phone;
+  if (addrInput && state.profile.address) addrInput.value = state.profile.address;
+  if (pinInput && state.profile.pincode) pinInput.value = state.profile.pincode;
+
+  updatePaymentMethodUI(document.getElementById('orderPaymentMethod')?.value || 'cod');
+
   const modal = document.getElementById('orderModal');
   renderOrderModalItems();
   updateOrderModalCalculations();
 
-  // Run initial pincode check on pre-filled pincode (110001)
-  const pinInput = document.getElementById('deliveryPincodeInput');
-  if (pinInput && pinInput.value) {
+  // Run initial pincode check only if a 6-digit pincode is pre-filled
+  if (pinInput && /^\d{6}$/.test(pinInput.value.trim())) {
     const checkBtn = document.getElementById('checkPincodeBtn');
     if (checkBtn) checkBtn.click();
   }
@@ -1029,23 +1338,8 @@ function updateOrderModalCalculations() {
   if (!modal) return;
 
   const totalQty = state.cart.reduce((sum, it) => sum + it.qty, 0);
-  const subtotal = state.cart.reduce((sum, it) => sum + (it.price * it.qty), 0);
-
-  const FREE_SHIPPING_THRESHOLD = 999;
-  let shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 99;
-
-  let discount = 0;
-  if (state.appliedCoupon) {
-    if (state.appliedCoupon.type === 'percent') {
-      discount = (subtotal * state.appliedCoupon.discountPercent) / 100;
-    } else if (state.appliedCoupon.type === 'flat') {
-      discount = Math.min(subtotal, state.appliedCoupon.discountFlat);
-    } else if (state.appliedCoupon.type === 'shipping') {
-      shippingCost = 0;
-    }
-  }
-
-  const finalTotal = Math.max(0, subtotal - discount + (subtotal > 0 ? shippingCost : 0));
+  const rawSubtotal = state.cart.reduce((sum, it) => sum + (it.price * it.qty), 0);
+  const { subtotal, shippingCost, discount, finalTotal, couponApplied } = calculateOrderTotals(rawSubtotal);
 
   const modalQtyDisplay = document.getElementById('modalQtyDisplay');
   const modalItemSubtotal = document.getElementById('modalItemSubtotal');
@@ -1061,7 +1355,9 @@ function updateOrderModalCalculations() {
   if (modalItemSubtotal) modalItemSubtotal.textContent = formatINR(subtotal);
   if (modalDiscountDisplay) modalDiscountDisplay.textContent = `-${formatINR(discount)}`;
   if (modalDiscountLine) modalDiscountLine.style.display = discount > 0 ? 'flex' : 'none';
-  if (modalPromoCodeLabel && state.appliedCoupon) modalPromoCodeLabel.textContent = state.appliedCoupon.label;
+  if (modalPromoCodeLabel && state.appliedCoupon && couponApplied) {
+    modalPromoCodeLabel.textContent = state.appliedCoupon.label;
+  }
   if (modalShippingDisplay) modalShippingDisplay.textContent = shippingCost === 0 ? 'FREE' : formatINR(shippingCost);
   if (modalFinalTotal) modalFinalTotal.textContent = formatINR(finalTotal);
   if (btnPayAmount) btnPayAmount.textContent = formatINR(finalTotal);
@@ -1069,6 +1365,32 @@ function updateOrderModalCalculations() {
   if (confirmBtn) {
     confirmBtn.disabled = state.cart.length === 0;
     confirmBtn.style.opacity = state.cart.length === 0 ? '0.5' : '1';
+  }
+}
+
+function initOffersMinimize() {
+  const minimizePageBtn = document.getElementById('minimizeOffersPageBtn');
+  const expandPageBtn = document.getElementById('expandOffersPageBtn');
+  const couponsGrid = document.getElementById('offersCouponsGrid');
+  const minimizedBar = document.getElementById('offersMinimizedBar');
+
+  if (minimizePageBtn && couponsGrid && minimizedBar) {
+    minimizePageBtn.addEventListener('click', () => {
+      couponsGrid.style.display = 'none';
+      minimizedBar.style.display = 'flex';
+      minimizePageBtn.style.display = 'none';
+      if (window.lucide) lucide.createIcons();
+      showToast('Offers minimized! Click "Show Offers" anytime to expand.', 'info');
+    });
+  }
+
+  if (expandPageBtn && couponsGrid && minimizedBar && minimizePageBtn) {
+    expandPageBtn.addEventListener('click', () => {
+      couponsGrid.style.display = 'grid';
+      minimizedBar.style.display = 'none';
+      minimizePageBtn.style.display = 'inline-flex';
+      if (window.lucide) lucide.createIcons();
+    });
   }
 }
 
@@ -1684,26 +2006,18 @@ function renderCart() {
   const appliedCodeName = document.getElementById('appliedCodeName');
 
   const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
-  const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const rawSubtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
   if (cartCountEl) cartCountEl.textContent = totalItems;
   if (mobileCartCountEl) mobileCartCountEl.textContent = totalItems;
   if (cartDrawerCountEl) cartDrawerCountEl.textContent = totalItems;
-  if (cartTotalPreview) cartTotalPreview.textContent = formatINR(subtotal);
+  if (cartTotalPreview) cartTotalPreview.textContent = formatINR(rawSubtotal);
 
   const FREE_SHIPPING_THRESHOLD = 999;
-  let shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 99;
+  const { subtotal, shippingCost: baseShipping, discount: discountAmount, finalTotal, couponApplied } = calculateOrderTotals(rawSubtotal);
+  let shippingCost = baseShipping;
 
-  let discountAmount = 0;
-  if (state.appliedCoupon) {
-    if (state.appliedCoupon.type === 'percent') {
-      discountAmount = (subtotal * state.appliedCoupon.discountPercent) / 100;
-    } else if (state.appliedCoupon.type === 'flat') {
-      discountAmount = Math.min(subtotal, state.appliedCoupon.discountFlat);
-    } else if (state.appliedCoupon.type === 'shipping') {
-      shippingCost = 0;
-    }
-
+  if (state.appliedCoupon && couponApplied) {
     if (couponAppliedBadge) {
       couponAppliedBadge.style.display = 'flex';
       appliedCodeName.textContent = state.appliedCoupon.label;
@@ -1724,8 +2038,6 @@ function renderCart() {
       shippingThresholdMsg.innerHTML = `Add <strong>₹${remaining}</strong> more for <strong>FREE Express Shipping!</strong>`;
     }
   }
-
-  const finalTotal = Math.max(0, subtotal - discountAmount + shippingCost);
 
   if (subtotalDisplay) subtotalDisplay.textContent = formatINR(subtotal);
   if (shippingDisplay) shippingDisplay.textContent = shippingCost === 0 ? 'FREE' : formatINR(shippingCost);
@@ -1791,12 +2103,12 @@ function initTracker() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const code = input.value.trim().toUpperCase();
-    const found = TRACKING_DATA[code];
+    const found = findTrackingOrder(code);
 
     if (found) {
       state.activeTrackingOrder = found;
       renderTrackerResult(found);
-      showToast(`Tracking details loaded for ${code}`, 'check-circle');
+      showToast(`Tracking details loaded for ${found.orderId}`, 'check-circle');
     } else {
       showToast(`Order ${code} not found. Try sample IDs below!`, 'alert-circle');
     }
@@ -1805,9 +2117,12 @@ function initTracker() {
   sampleButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
-      input.value = id;
-      state.activeTrackingOrder = TRACKING_DATA[id];
-      renderTrackerResult(TRACKING_DATA[id]);
+      const found = findTrackingOrder(id);
+      if (found) {
+        input.value = found.orderId;
+        state.activeTrackingOrder = found;
+        renderTrackerResult(found);
+      }
     });
   });
 
@@ -1857,6 +2172,7 @@ function renderTrackerResult(order) {
     <div class="tracker-status-header">
       <div>
         <span class="order-badge-pill">${order.orderId}</span>
+        <span class="neon-chip" style="margin-left: 0.4rem;">${order.paymentMethod || 'Cash on Delivery (COD)'}</span>
         <h3 style="font-size: 1.35rem; font-weight: 800; margin-top: 0.5rem; color: #09090b;">${order.status}</h3>
       </div>
       <div class="eta-box">
@@ -1889,52 +2205,250 @@ function renderTrackerResult(order) {
       <h4 style="font-size: 0.85rem; font-weight: 800; color: var(--text-muted); margin-bottom: 0.75rem; text-transform: uppercase;">Parcel Manifest</h4>
       ${itemsHtml}
     </div>
+
+    <div class="tracker-action-row">
+      <button type="button" class="btn btn-glass btn-sm" id="trackerReturnBtn">
+        <i data-lucide="rotate-ccw"></i> 7-Day Return / Size Exchange
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="trackerFeedbackBtn">
+        <i data-lucide="star"></i> Give Order Feedback (+50 Coins)
+      </button>
+    </div>
   `;
 
   if (window.lucide) lucide.createIcons();
+
+  const returnBtn = document.getElementById('trackerReturnBtn');
+  if (returnBtn) {
+    returnBtn.addEventListener('click', () => openReturnPolicyModal(order.orderId));
+  }
+  const fbBtn = document.getElementById('trackerFeedbackBtn');
+  if (fbBtn) {
+    fbBtn.addEventListener('click', () => openFeedbackModal());
+  }
 }
 
 // =================================================================
-// 15. USER PROFILE & AURA POINTS TABS
+// 15. USER PROFILE, CUSTOMIZATION & AURA POINTS TABS
 // =================================================================
+function renderProfileCard() {
+  const p = state.profile;
+  const avatarImg = document.getElementById('profileAvatarImg');
+  const nameEl = document.getElementById('profileNameDisplay');
+  const emailEl = document.getElementById('profileEmailDisplay');
+  const handleEl = document.getElementById('profileHandleDisplay');
+  const sizeEl = document.getElementById('profileSizeSummary');
+  const coinsEl = document.getElementById('profileCoinsCount');
+  const ordersEl = document.getElementById('profileOrdersCount');
+  const tabOrdersEl = document.getElementById('profileTabOrdersCount');
+
+  if (avatarImg && p.avatar) avatarImg.src = p.avatar;
+  if (nameEl) nameEl.textContent = p.name || 'VYRA Member';
+  if (emailEl) emailEl.textContent = p.email || 'Add your E-mail ID';
+  if (handleEl) handleEl.textContent = `${p.handle || '@vyra_teen'} • ${p.campus || 'India'}`;
+  if (sizeEl) sizeEl.textContent = `Preferred Fit: Size ${p.size || 'L'} • Waist ${p.waist || '32'}`;
+  if (coinsEl) coinsEl.textContent = (p.coins || 0).toLocaleString('en-IN');
+  if (ordersEl) ordersEl.textContent = state.orders.length;
+  if (tabOrdersEl) tabOrdersEl.textContent = state.orders.length;
+}
+
+let activeProfileTab = 'orders';
+
 function initProfile() {
   const tabs = document.querySelectorAll('.p-tab');
   const container = document.getElementById('pTabContent');
+  const customizeBtn = document.getElementById('openCustomizeProfileBtn');
+
+  function activateProfileTab(tabType) {
+    activeProfileTab = tabType;
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.ptab === tabType));
+    renderProfileTab(tabType);
+  }
 
   function renderProfileTab(tabType) {
     if (!container) return;
 
     if (tabType === 'orders') {
-      container.innerHTML = `
-        <div class="order-history-card">
-          <div class="oh-header">
-            <div>
-              <span class="oh-id">#VV-89240</span>
-              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Placed Today, 11:20 AM • 2 Fits</p>
-            </div>
-            <span class="oh-status transit">⚡ Out For Delivery</span>
-          </div>
-          <div class="oh-items-preview">
-            <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=150&q=80" class="oh-thumb">
-            <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=150&q=80" class="oh-thumb">
-            <span style="font-size: 0.85rem; color: var(--text-main); font-weight: 700;">Total: <strong style="color: #09090b;">₹2,298</strong></span>
-          </div>
-        </div>
+      if (state.orders.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); padding: 1.5rem 0;">No orders yet. Explore fits and order with Cash on Delivery (COD)!</p>`;
+      } else {
+        container.innerHTML = state.orders.map(order => {
+          const isDelivered = order.step >= 4 || (order.status || '').toLowerCase().includes('delivered');
+          const statusClass = isDelivered ? 'delivered' : 'transit';
+          const statusText = isDelivered ? '✓ Delivered' : `⚡ ${order.status.split('•')[0].trim()}`;
+          const thumbsHtml = (order.items || []).slice(0, 3).map(it => {
+            const img = it.image || (PRODUCTS.find(x => x.title === it.title) || {}).image || PRODUCTS[0].image;
+            return `<img src="${img}" class="oh-thumb" alt="${it.title}">`;
+          }).join('');
+          const itemSummary = (order.items || []).map(it => `${it.qty}x ${it.title} (${it.size})`).join(', ');
 
-        <div class="order-history-card">
-          <div class="oh-header">
-            <div>
-              <span class="oh-id">#VV-45120</span>
-              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Delivered Oct 28, 2026 • 1 Fit</p>
+          return `
+            <div class="order-history-card">
+              <div class="oh-header">
+                <div>
+                  <span class="oh-id">${order.orderId}</span>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${order.date} • ${order.paymentMethod || 'Cash on Delivery (COD)'}</p>
+                </div>
+                <span class="oh-status ${statusClass}">${statusText}</span>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.65rem;">${itemSummary}</p>
+              <div class="oh-items-preview" style="justify-content: space-between; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                  ${thumbsHtml}
+                  <span style="font-size: 0.85rem; color: var(--text-main); font-weight: 700;">Total: <strong style="color: #09090b;">${order.total}</strong></span>
+                </div>
+                <div style="display: flex; gap: 0.45rem;">
+                  <button type="button" class="btn btn-glass btn-xs oh-track-btn" data-track-id="${order.orderId}">Track</button>
+                  <button type="button" class="btn btn-glass btn-xs oh-return-btn" data-return-id="${order.orderId}">7-Day Return</button>
+                </div>
+              </div>
             </div>
-            <span class="oh-status delivered"><i data-lucide="check"></i> Delivered</span>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.oh-track-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const found = findTrackingOrder(btn.dataset.trackId);
+            if (found) {
+              state.activeTrackingOrder = found;
+              const trackerNav = document.querySelector('[data-view="tracker"]');
+              if (trackerNav) trackerNav.click();
+              const input = document.getElementById('trackingCodeInput');
+              if (input) input.value = found.orderId;
+              renderTrackerResult(found);
+            }
+          });
+        });
+
+        container.querySelectorAll('.oh-return-btn').forEach(btn => {
+          btn.addEventListener('click', () => openReturnPolicyModal(btn.dataset.returnId));
+        });
+      }
+    } else if (tabType === 'customize') {
+      const p = state.profile;
+      const topSizes = ['S', 'M', 'L', 'XL', 'XXL'];
+      const waistSizes = ['28', '30', '32', '34', '36'];
+
+      container.innerHTML = `
+        <form id="customizeProfileForm" class="profile-edit-form">
+          <div class="profile-edit-header">
+            <div>
+              <h3>Customize Your VYRA Profile</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted);">Update your Name, E-mail ID, sizes & default delivery info for 1-tap checkout.</p>
+            </div>
+            <span class="neon-chip">Auto-Syncs Checkout</span>
           </div>
-          <div class="oh-items-preview">
-            <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=150&q=80" class="oh-thumb">
-            <span style="font-size: 0.85rem; color: var(--text-secondary);">Cyber-Tokyo Graphic Tee (Size L)</span>
+
+          <div class="form-group">
+            <label>Choose Your Avatar</label>
+            <div class="avatar-picker-row">
+              ${AVATAR_PRESETS.map((url, idx) => `
+                <button type="button" class="avatar-choice-btn ${p.avatar === url ? 'active' : ''}" data-avatar-url="${url}" title="Avatar ${idx + 1}">
+                  <img src="${url}" alt="Avatar option ${idx + 1}">
+                </button>
+              `).join('')}
+            </div>
           </div>
-        </div>
+
+          <div class="delivery-form-grid" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label for="profNameInput">Full Name *</label>
+              <input type="text" id="profNameInput" value="${p.name || ''}" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+              <label for="profEmailInput">E-mail ID *</label>
+              <input type="email" id="profEmailInput" value="${p.email || ''}" placeholder="you@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="profHandleInput">Username / Handle</label>
+              <input type="text" id="profHandleInput" value="${p.handle || ''}" placeholder="@your_handle">
+            </div>
+            <div class="form-group">
+              <label for="profPhoneInput">Mobile Number (10 digits)</label>
+              <input type="tel" id="profPhoneInput" value="${p.phone || ''}" maxlength="10" placeholder="9876543210">
+            </div>
+            <div class="form-group">
+              <label for="profCampusInput">School / College / City</label>
+              <input type="text" id="profCampusInput" value="${p.campus || ''}" placeholder="e.g. Mumbai University / Pune">
+            </div>
+            <div class="form-group">
+              <label for="profPincodeInput">Default 6-Digit PIN Code</label>
+              <input type="text" id="profPincodeInput" value="${p.pincode || ''}" maxlength="6" placeholder="110001">
+            </div>
+            <div class="form-group">
+              <label for="profSizeSelect">Preferred Top Size</label>
+              <select id="profSizeSelect">
+                ${topSizes.map(sz => `<option value="${sz}" ${p.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profWaistSelect">Preferred Waist Size</label>
+              <select id="profWaistSelect">
+                ${waistSizes.map(wz => `<option value="${wz}" ${p.waist === wz ? 'selected' : ''}>${wz}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="profAddressInput">Default Delivery Address (Hostel / Home / Flat)</label>
+              <input type="text" id="profAddressInput" value="${p.address || ''}" placeholder="Room/Flat No., Street, Landmark">
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="save"></i> Save Profile Changes
+            </button>
+            <button type="button" class="btn btn-glass" id="cancelProfileEditBtn">Cancel</button>
+          </div>
+        </form>
       `;
+
+      let selectedAvatar = p.avatar || AVATAR_PRESETS[0];
+      container.querySelectorAll('.avatar-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.avatar-choice-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedAvatar = btn.dataset.avatarUrl;
+        });
+      });
+
+      const cancelBtn = document.getElementById('cancelProfileEditBtn');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => activateProfileTab('orders'));
+      }
+
+      const form = document.getElementById('customizeProfileForm');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const newName = document.getElementById('profNameInput').value.trim();
+          const newEmail = document.getElementById('profEmailInput').value.trim();
+          if (!newName || !newEmail) {
+            showToast('Please enter both your Name and E-mail ID.', 'alert-triangle');
+            return;
+          }
+
+          let handleVal = document.getElementById('profHandleInput').value.trim();
+          if (handleVal && !handleVal.startsWith('@')) handleVal = `@${handleVal}`;
+
+          state.profile = {
+            ...state.profile,
+            name: newName,
+            email: newEmail,
+            handle: handleVal || `@${newName.toLowerCase().replace(/\s+/g, '_')}`,
+            phone: document.getElementById('profPhoneInput').value.trim(),
+            campus: document.getElementById('profCampusInput').value.trim() || 'India',
+            pincode: document.getElementById('profPincodeInput').value.trim() || '110001',
+            size: document.getElementById('profSizeSelect').value,
+            waist: document.getElementById('profWaistSelect').value,
+            address: document.getElementById('profAddressInput').value.trim(),
+            avatar: selectedAvatar
+          };
+
+          state.saveProfile();
+          renderProfileCard();
+          showToast(`Profile updated for ${state.profile.name} (${state.profile.email})!`, 'check-circle');
+        });
+      }
     } else if (tabType === 'wishlist') {
       const wishlistProducts = PRODUCTS.filter(p => state.wishlist.has(p.id));
       if (wishlistProducts.length === 0) {
@@ -1956,30 +2470,284 @@ function initProfile() {
         `;
       }
     } else if (tabType === 'rewards') {
+      const coins = state.profile.coins || 0;
       container.innerHTML = `
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
-          <h3 style="font-size: 1.15rem; font-weight: 800; color: #09090b; margin-bottom: 0.5rem;">Your VYRA Rewards Balance: 1,450 Coins (Value: ₹145)</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">Earn 10 coins for every ₹100 spent. Redeem for store credits, free shipping vouchers, or VIP drop access.</p>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: #09090b; margin-bottom: 0.5rem;">Your VYRA Rewards Balance: ${coins.toLocaleString('en-IN')} Coins (Value: ${formatINR(coins / 10)})</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">Earn 100 coins per order and +50 coins for sharing feedback. Redeem for instant store discounts!</p>
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <button class="btn btn-glass" style="font-size: 0.8rem;">Redeem ₹250 Coupon (2,000 Coins)</button>
-            <button class="btn btn-glass" style="font-size: 0.8rem;">Claim Free Drip Sticker Pack (350 Coins)</button>
+            <button type="button" class="btn btn-glass" id="redeem500Btn" style="font-size: 0.8rem;">Redeem ₹500 Coupon (1,000 Coins)</button>
+            <button type="button" class="btn btn-glass" id="redeemStickerBtn" style="font-size: 0.8rem;">Claim Free Drip Sticker Pack (350 Coins)</button>
           </div>
         </div>
       `;
+
+      const redeem500 = document.getElementById('redeem500Btn');
+      if (redeem500) {
+        redeem500.addEventListener('click', () => {
+          if (state.profile.coins < 1000) {
+            showToast('Need 1,000 Drip Coins to redeem ₹500 coupon!', 'alert-circle');
+            return;
+          }
+          state.profile.coins -= 1000;
+          state.appliedCoupon = COUPONS['VYRA500'];
+          state.saveProfile();
+          renderProfileCard();
+          renderCart();
+          renderProfileTab('rewards');
+          showToast('Redeemed VYRA500 coupon! Applied to your bag.', 'sparkles');
+        });
+      }
+
+      const redeemSticker = document.getElementById('redeemStickerBtn');
+      if (redeemSticker) {
+        redeemSticker.addEventListener('click', () => {
+          if (state.profile.coins < 350) {
+            showToast('Need 350 Drip Coins for the Sticker Pack!', 'alert-circle');
+            return;
+          }
+          state.profile.coins -= 350;
+          state.saveProfile();
+          renderProfileCard();
+          renderProfileTab('rewards');
+          showToast('Free VYRA Drip Sticker Pack added to your next parcel!', 'sparkles');
+        });
+      }
     }
 
     if (window.lucide) lucide.createIcons();
   }
 
   tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      renderProfileTab(tab.dataset.ptab);
+    tab.addEventListener('click', () => activateProfileTab(tab.dataset.ptab));
+  });
+
+  if (customizeBtn) {
+    customizeBtn.addEventListener('click', () => {
+      activateProfileTab('customize');
+      const nameField = document.getElementById('profNameInput');
+      if (nameField) nameField.focus();
+    });
+  }
+
+  const resetSignupBtn = document.getElementById('resetSignupBtn');
+  if (resetSignupBtn) {
+    resetSignupBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('vyra_signed_up');
+      } catch (err) {}
+      const nameInput = document.getElementById('signupNameInput');
+      const phoneInput = document.getElementById('signupPhoneInput');
+      const errorMsg = document.getElementById('signupErrorMsg');
+      if (nameInput) nameInput.value = '';
+      if (phoneInput) phoneInput.value = '';
+      if (errorMsg) errorMsg.style.display = 'none';
+      openSignupPopup();
+    });
+  }
+
+  // Re-render orders when switching to profile view
+  document.querySelectorAll('[data-view="profile"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      renderProfileCard();
+      renderProfileTab(activeProfileTab);
     });
   });
 
   renderProfileTab('orders');
+}
+
+// =================================================================
+// 16. FEEDBACK MODAL & COMMUNITY REVIEWS
+// =================================================================
+function openFeedbackModal() {
+  const modal = document.getElementById('feedbackModal');
+  if (!modal) return;
+
+  const nameInput = document.getElementById('feedbackNameInput');
+  const emailInput = document.getElementById('feedbackEmailInput');
+  if (nameInput && !nameInput.value) nameInput.value = state.profile.name || '';
+  if (emailInput && !emailInput.value) emailInput.value = state.profile.email || '';
+
+  renderRecentFeedbacks();
+  modal.style.display = 'flex';
+  modal.classList.add('active');
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderRecentFeedbacks() {
+  const list = document.getElementById('recentFeedbackList');
+  if (!list) return;
+
+  list.innerHTML = state.feedbacks.map(fb => `
+    <div class="feedback-review-item">
+      <div class="feedback-review-top">
+        <span class="feedback-review-author">${fb.name} <span style="font-weight: 500; color: var(--text-muted);">• ${fb.date}</span></span>
+        <span class="feedback-review-stars">${'★'.repeat(fb.rating)}${'☆'.repeat(5 - fb.rating)}</span>
+      </div>
+      <span class="feedback-review-topic">${fb.topic}</span>
+      <p class="feedback-review-msg">${fb.message}</p>
+    </div>
+  `).join('');
+}
+
+function initFeedbackModal() {
+  const modal = document.getElementById('feedbackModal');
+  const closeBtn = document.getElementById('closeFeedbackModalBtn');
+  const form = document.getElementById('feedbackForm');
+  const ratingLabel = document.getElementById('feedbackRatingLabel');
+  let selectedRating = 5;
+  let selectedTopic = 'Clothing Quality';
+
+  const ratingTexts = {
+    1: '1/5 — Needs Work',
+    2: '2/5 — Okay',
+    3: '3/5 — Good',
+    4: '4/5 — Great Fit!',
+    5: '5/5 — Fire! 🔥'
+  };
+
+  const closeModal = () => {
+    modal.classList.remove('active');
+    setTimeout(() => { modal.style.display = 'none'; }, 200);
+  };
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  document.querySelectorAll('[data-open-feedback]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openFeedbackModal();
+    });
+  });
+
+  document.querySelectorAll('#feedbackStarsPicker .star-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedRating = parseInt(btn.dataset.rating, 10);
+      document.querySelectorAll('#feedbackStarsPicker .star-pick-btn').forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.rating, 10) <= selectedRating);
+      });
+      if (ratingLabel) ratingLabel.textContent = ratingTexts[selectedRating];
+    });
+  });
+
+  document.querySelectorAll('#feedbackTopicPills .topic-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#feedbackTopicPills .topic-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedTopic = pill.dataset.topic;
+    });
+  });
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('feedbackNameInput').value.trim();
+      const email = document.getElementById('feedbackEmailInput').value.trim();
+      const message = document.getElementById('feedbackMessageInput').value.trim();
+
+      if (!name || !email || !message) {
+        showToast('Please fill in your name, E-mail ID, and feedback!', 'alert-triangle');
+        return;
+      }
+
+      state.feedbacks.unshift({
+        name,
+        email,
+        topic: selectedTopic,
+        rating: selectedRating,
+        message,
+        date: 'Just now'
+      });
+      state.saveFeedbacks();
+
+      // Award +50 Drip Coins
+      state.profile.coins = (state.profile.coins || 0) + 50;
+      state.saveProfile();
+      renderProfileCard();
+
+      document.getElementById('feedbackMessageInput').value = '';
+      renderRecentFeedbacks();
+      showToast('Thanks for your feedback! +50 Drip Coins added to your Profile.', 'sparkles');
+    });
+  }
+}
+
+// =================================================================
+// 17. 7-DAYS RETURN POLICY & REQUEST MODAL
+// =================================================================
+function openReturnPolicyModal(prefillOrderId = null) {
+  const modal = document.getElementById('returnPolicyModal');
+  if (!modal) return;
+
+  const orderInput = document.getElementById('returnOrderIdInput');
+  if (orderInput && prefillOrderId) {
+    orderInput.value = prefillOrderId;
+  } else if (orderInput && state.activeTrackingOrder) {
+    orderInput.value = state.activeTrackingOrder.orderId;
+  }
+
+  modal.style.display = 'flex';
+  modal.classList.add('active');
+  if (window.lucide) lucide.createIcons();
+}
+
+function initReturnPolicyModal() {
+  const modal = document.getElementById('returnPolicyModal');
+  const closeBtn = document.getElementById('closeReturnPolicyBtn');
+  const form = document.getElementById('returnRequestForm');
+
+  const closeModal = () => {
+    modal.classList.remove('active');
+    setTimeout(() => { modal.style.display = 'none'; }, 200);
+  };
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  document.querySelectorAll('[data-open-return-policy]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openReturnPolicyModal();
+    });
+  });
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const orderId = document.getElementById('returnOrderIdInput').value.trim().toUpperCase();
+      const returnType = document.getElementById('returnTypeSelect').value;
+      const reason = document.getElementById('returnReasonSelect').value;
+
+      if (!orderId) {
+        showToast('Please enter a valid Order ID (e.g. #VYRA-89240).', 'alert-triangle');
+        return;
+      }
+
+      const ticketId = `#RET-${Math.floor(1000 + Math.random() * 9000)}`;
+      state.returns.unshift({
+        ticketId,
+        orderId,
+        returnType,
+        reason,
+        createdAt: new Date().toLocaleDateString('en-IN')
+      });
+      state.saveReturns();
+
+      closeModal();
+      const actionLabel = returnType === 'exchange' ? 'Free Size Exchange' : '7-Day Full Refund';
+      showToast(`✅ ${actionLabel} scheduled (${ticketId}) for ${orderId}! Free pickup in 24 hrs.`, 'rotate-ccw');
+    });
+  }
 }
 
 // =================================================================
